@@ -1,0 +1,12 @@
+# secret files
+secret_key.py
+.env
+
+# python / virtual env
+venv/
+__pycache__/
+*.pyc
+
+# editor configs
+.idea/
+.vscode/
