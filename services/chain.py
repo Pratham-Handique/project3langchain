@@ -1,3 +1,5 @@
+from idlelib.macosx import preferTabsPreferenceWarning
+
 from langchain_classic.chains import LLMChain
 from langchain_classic.chains.sequential import SequentialChain
 from langchain_core.prompts import ChatPromptTemplate, PromptTemplate
@@ -53,4 +55,25 @@ def sequentialChainV2():
     })
 
     return response["summary"]
+
+def sequentialChainV3():
+    prompt1=PromptTemplate(
+        input_variables=["cuisine"],
+        template="I want to open a restaurant for {cuisine} suggest some fancy name for this"
+    )
+
+    prompt2 = PromptTemplate(
+        input_variables=["restaurant_name"],
+        template="Suggest some menu items for {restaurant_name}"
+    )
+    restaurant_name_chain=LLMChain(llm=model,prompt=prompt1,output_key="restaurant_name")
+    menu_items_chain = LLMChain(llm=model, prompt=prompt2, output_key="menu_items")
+
+    chain=SequentialChain(
+        chains = [restaurant_name_chain,menu_items_chain],
+        input_variables=["cuisine"],
+        output_variables=["restaurant_name","menu_items"]
+    )
+    return chain({"cuisine":"arabic"})
+
 

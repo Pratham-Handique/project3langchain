@@ -6,6 +6,6 @@ router=APIRouter()
 def getPrompt():
     return prompt_generator.testPromptTemplate()
 
-@router.get("/testChain")
+@router.get("/sequentialChainV3")
 def testChain():
-    return chain.sequentialChainV2()
+    return chain.sequentialChainV3()
