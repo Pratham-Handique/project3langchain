@@ -35,31 +35,13 @@ def sequentialChainFunc():
     return response
 
 def sequentialChainV2():
-    # First prompt: Two inputs
-    prompt1 = PromptTemplate.from_template(
-        "Compare {animal1} and {animal2}."
-    )
+    prompt1 = PromptTemplate.from_template("Compare {animal1} and {animal2}.")
+    chain1 = LLMChain(llm=model,prompt=prompt1,output_key="comparison")
 
-    chain1 = LLMChain(
-        llm=model,
-        prompt=prompt1,
-        output_key="comparison"
-    )
+    prompt2 = PromptTemplate.from_template("Summarize this comparison in 2 lines: {comparison}")
+    chain2 = LLMChain(llm=model,prompt=prompt2,output_key="summary")
 
-    # Second prompt: One input
-    prompt2 = PromptTemplate.from_template(
-        "Summarize this comparison in 2 lines: {comparison}"
-    )
-
-    chain2 = LLMChain(
-        llm=model,
-        prompt=prompt2,
-        output_key="summary"
-    )
-
-    # Sequential chain
-    chain = SequentialChain(
-        chains=[chain1, chain2],
+    chain = SequentialChain(chains=[chain1, chain2],
         input_variables=["animal1", "animal2"],
         output_variables=["summary"],
         verbose=True
