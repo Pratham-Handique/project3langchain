@@ -1,10 +1,11 @@
 from fastapi import APIRouter
-
-from routers.recommendation_router import router
-from services import prompt_generator
-
+from services import prompt_generator,chain
 
 router=APIRouter()
 @router.get("/getPrompt")
 def getPrompt():
     return prompt_generator.testPromptTemplate()
+
+@router.get("/testChain")
+def testChain():
+    return chain.sequentialChainFunc()
