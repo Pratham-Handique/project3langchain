@@ -1,8 +1,4 @@
-import os
 from langchain_google_genai import ChatGoogleGenerativeAI
-from secret_key import google_api_key
-
-os.environ["GOOGLE_API_KEY"] = google_api_key
 
 
 class LLMRepository:

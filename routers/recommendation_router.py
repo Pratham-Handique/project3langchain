@@ -54,4 +54,7 @@ def translate(userinput:dict[str,str]):
     ]
     return gemini_llm.translate(messages)
 
+@router.get("/getPrompt")
+def getPrompt():
+    return gemini_llm.promptTemplate()
 
