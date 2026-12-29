@@ -8,4 +8,4 @@ def getPrompt():
 
 @router.get("/testChain")
 def testChain():
-    return chain.sequentialChainFunc()
+    return chain.sequentialChainV2()
