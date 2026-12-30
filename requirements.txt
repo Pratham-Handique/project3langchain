@@ -4,3 +4,4 @@ ipykernel
 fastapi 
 uvicorn
 langchain-classic
+langchain-community
