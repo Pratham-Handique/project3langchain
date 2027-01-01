@@ -1,54 +1,39 @@
 from langchain.chat_models import init_chat_model
 from langchain.tools import tool
-from langchain_core.messages import HumanMessage
 
 
 @tool
 def getWeather(place: str) -> str:
-    """get the weather at a location.and give a two line answer """
+    """Get the weather at a location and give a two-line answer."""
     return f"it's sunny in {place}"
 
 
 def response():
     model = init_chat_model("google_genai:gemini-3.5-flash-lite")
     model_with_tools = model.bind_tools([getWeather])
-    ai_msg = model_with_tools.invoke("Whats the weather like in boston")
-
-    results = []
-    for item in ai_msg.tool_calls:
-        # print(f"Tool: {item['name']}")
-        # print(f"Args: {item['args']}")
-        results.append({"tool": item["name"], "args": item["args"]})
-    results.append(ai_msg)
     return toolExecution(model_with_tools)
-
-# def response():
-#     model = init_chat_model("google_genai:gemini-3.5-flash-lite")
-#     model_with_tools = model.bind_tools([createTool])
-#
-#     messages = [HumanMessage(content="Whats the weather like in boston")]
-#
-#     # Step 1: Model asks to call createTool(place="boston")
-#     ai_msg = model_with_tools.invoke(messages)
-#     messages.append(ai_msg)
-#
-#     # Step 2: Actually run createTool and get "it's sunny in boston"
-#     for item in ai_msg.tool_calls:
-#         tool_msg = createTool.invoke(item)
-#         messages.append(tool_msg)
-#
-#     # Step 3: Send tool result back so the model generates the final answer
-#     final_msg = model_with_tools.invoke(messages)
-
 
 
 def toolExecution(model_with_tools):
-    messages=[{"role":"user","content":"what the weather like in Jorhat"}]
-    ai_msg = model_with_tools.invoke(messages)
-    messages.append(ai_msg)
-    for items in ai_msg.tool_calls:
-        tool_result = getWeather.invoke(items)
-        messages.append(tool_result)
+    # Conversation history (context) sent to the AI
+    messages = [{"role": "user", "content": "what the weather like in Jorhat"}]
 
-    final_response=model_with_tools.invoke(messages)
-    return final_response.content[0]["text"]
+    # --- STEP 1: AI CONTEXT / TOOL CALL REQUEST ---
+    # Gemini doesn't know the weather yet and doesn't execute tools itself.
+    # Instead, it returns an AIMessage containing tool_calls:
+    #   [{"name": "getWeather", "args": {"place": "Jorhat"}, "id": "...", "type": "tool_call"}]
+    ai_msg = model_with_tools.invoke(messages)
+    messages.append(ai_msg)  # Keep the AI's tool request in context for Step 3
+
+    # --- STEP 2: LOCAL TOOL EXECUTION (Python) ---
+    # Your code actually runs getWeather(place="Jorhat").
+    # tool_result is a ToolMessage: "it's sunny in Jorhat"
+    for item in ai_msg.tool_calls:
+        tool_result = getWeather.invoke(item)
+        messages.append(tool_result)  # Add tool output to context for Step 3
+
+    # --- STEP 3: FINAL AI RESPONSE ---
+    # Gemini now receives: [user question, ai_msg (tool request), tool_result]
+    # Using that full context, it writes the actual human-readable answer.
+    final_response = model_with_tools.invoke(messages)
+    return final_response.text.strip()
