@@ -5,7 +5,7 @@ from langchain_core.messages import HumanMessage
 
 @tool
 def createTool(place: str) -> str:
-    """get the weather at a location."""
+    """get the weather at a location.and give a two line answer """
     return f"it's sunny in {place}"
 
 
